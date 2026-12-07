@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo 2 · Demo paso a paso</title>
+<style>
+  :root{
+    --bg:#04070d;
+    --panel:rgba(9,18,32,.88);
+    --line:rgba(0,229,255,.22);
+    --cyan:#00e5ff;
+    --cyan-soft:#7fe9ff;
+    --green:#33ffb2;
+    --red:#ff5c7a;
+    --amber:#ffd166;
+    --text:#dff3fb;
+    --dim:#8fb3c4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(700px 500px at 95% 0%, rgba(70,90,255,.14), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.5;
+    padding:28px 16px 64px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 80%);
+  }
+  .wrap{position:relative;z-index:1;max-width:940px;margin:0 auto}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cyan);border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;background:rgba(0,229,255,.06);
+    box-shadow:0 0 22px rgba(0,229,255,.12) inset;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  h1{
+    font-size:clamp(28px,6vw,46px);line-height:1.05;margin:18px 0 10px;
+    letter-spacing:-.02em;font-weight:800;
+  }
+  h1 span{display:block;font-size:.42em;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-top:10px;text-shadow:0 0 18px rgba(0,229,255,.35)}
+  .sub{color:var(--dim);margin:0 0 26px;font-size:14px}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:20px;backdrop-filter:blur(8px);
+    box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 40px rgba(0,229,255,.05) inset;
+  }
+  .control{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}
+  button{
+    cursor:pointer;border-radius:10px;border:1px solid rgba(0,229,255,.5);
+    background:linear-gradient(135deg,rgba(0,229,255,.22),rgba(0,120,255,.12));
+    color:#eafcff;font-size:14px;font-weight:700;letter-spacing:.04em;
+    padding:12px 20px;transition:.18s;font-family:inherit;
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(0,229,255,.28)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  button.ghost{background:transparent;color:var(--dim)}
+  .switch{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;cursor:pointer;user-select:none}
+  .switch input{width:16px;height:16px;accent-color:#00e5ff}
+  .status{width:100%;font-size:12px;color:var(--dim);font-family:Consolas,monospace;min-height:18px}
+  .status b{color:var(--cyan)}
+  .timeline{display:flex;flex-direction:column;gap:14px}
+  .attempt{
+    position:relative;background:var(--panel);border:1px solid rgba(0,229,255,.14);
+    border-radius:16px;padding:18px 20px;opacity:.4;transition:.35s;
+  }
+  .attempt::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(var(--cyan),transparent);opacity:0;transition:.35s;
+  }
+  .attempt.on{opacity:1;border-color:rgba(0,229,255,.45);box-shadow:0 0 30px rgba(0,229,255,.08)}
+  .attempt.on::before{opacity:1}
+  .attempt.fail{border-color:rgba(255,92,122,.45)}
+  .attempt-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+  .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.35);
+    color:var(--cyan);font-family:Consolas,monospace;font-weight:700;font-size:13px;
+  }
+  .attempt h2{font-size:15px;margin:0;font-weight:700}
+  .time{font-family:Consolas,monospace;font-size:12.5px;color:var(--dim);margin-left:auto}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:Consolas,monospace;font-size:12.5px}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+  .yes{background:rgba(51,255,178,.14);color:var(--green);border:1px solid rgba(51,255,178,.4)}
+  .no{background:rgba(255,92,122,.13);color:var(--red);border:1px solid rgba(255,92,122,.4)}
+  .par{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.4)}
+  .impar{background:rgba(255,209,102,.12);color:var(--amber);border:1px solid rgba(255,209,102,.4)}
+  .placeholder{color:var(--dim);font-family:Consolas,monospace;font-size:12.5px}
+  .final{
+    margin-top:16px;padding:18px 20px;border-radius:16px;text-align:center;
+    border:1px solid rgba(51,255,178,.4);background:rgba(51,255,178,.08);
+    opacity:0;transform:translateY(8px);transition:.5s;
+  }
+  .final.on{opacity:1;transform:none}
+  .final b{display:block;font-size:20px;color:#fff;margin-bottom:4px}
+  .final span{color:var(--green);font-size:13px}
+  .code{margin-top:24px}
+  .code summary{cursor:pointer;color:var(--cyan);font-weight:700;font-size:14px}
+  pre{
+    margin:12px 0 0;padding:16px;border-radius:12px;background:#03070d;
+    border:1px solid rgba(0,229,255,.16);overflow-x:auto;
+    font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;color:#cfeaf5;
+  }
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .links a{
+    color:var(--cyan);text-decoration:none;font-size:13px;font-weight:600;
+    border:1px solid rgba(0,229,255,.3);border-radius:999px;padding:8px 15px;
+    background:rgba(0,229,255,.05);transition:.2s;
+  }
+  .links a:hover{background:rgba(0,229,255,.14);box-shadow:0 0 18px rgba(0,229,255,.2)}
+  footer{margin-top:28px;color:var(--dim);font-size:11.5px;text-align:center;letter-spacing:.05em}
+  .note{font-size:12px;color:var(--dim);margin-top:10px}
+  @media(max-width:560px){
+    body{padding:20px 12px 48px}
+    .panel,.attempt{padding:15px}
+    .control{flex-direction:column;align-items:stretch}
+    button{width:100%}
+    .time{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="badge"><span class="dot"></span> Modo demo · Grupo 2</div>
+  <h1>Monitoreo de red<span>Recuperatorio práctico</span></h1>
+  <p class="sub">Programación para Seguridad Informática · Docente: Lic. Carlos Pacheco</p>
+
+  <section class="panel control">
+    <button id="run">▶ Iniciar monitoreo</button>
+    <button id="reset" class="ghost">Reiniciar</button>
+    <label class="switch"><input type="checkbox" id="falla"> Simular falla en el intento 2</label>
+    <div class="status" id="status">Listo. Tocá <b>Iniciar monitoreo</b> para ver los 3 intentos.</div>
+  </section>
+
+  <section class="timeline" id="timeline">
+    <article class="attempt" id="a1">
+      <div class="attempt-head"><div class="num">01</div><h2>Intento 1 de 3</h2><div class="time" id="t1">--:--:--</div></div>
+      <div class="row" id="r1"><span class="placeholder">Esperando verificación...</span></div>
+    </article>
+    <article class="attempt" id="a2">
+      <div class="attempt-head"><div class="num">02</div><h2>Intento 2 de 3</h2><div class="time" id="t2">--:--:--</div></div>
+      <div class="row" id="r2"><span class="placeholder">Esperando verificación...</span></div>
+    </article>
+    <article class="attempt" id="a3">
+      <div class="attempt-head"><div class="num">03</div><h2>Intento 3 de 3</h2><div class="time" id="t3">--:--:--</div></div>
+      <div class="row" id="r3"><span class="placeholder">Esperando verificación...</span></div>
+    </article>
+  </section>
+
+  <div class="final" id="final">
+    <b>El monitoreo ha concluido con éxito</b>
+    <span>Se realizaron 3 verificaciones a 8.8.8.8.</span>
+  </div>
+
+  <details class="panel code">
+    <summary>Ver el código real del script</summary>
+    <pre id="code"></pre>
+    <div class="links">
+      <a href="Grupo2-Recuperatorio.ps1">Abrir el script .ps1</a>
+      <a href="https://github.com/deancavero23-ops/recuperatorio-grupo2" target="_blank" rel="noopener">Ver el repositorio</a>
+    </div>
+    <p class="note">Esta página es una simulación visual para estudiar y presentar. El programa real es <b>Grupo2-Recuperatorio.ps1</b> y se ejecuta con PowerShell.</p>
+  </details>
+
+  <footer>MATI · demo local · destino 8.8.8.8</footer>
+</div>
+
+<script>
+const code = `# Grupo 2 - Recuperatorio Practico
+$destino = "8.8.8.8"
+$intentos = 3
+
+for ($i = 1; $i -le $intentos; $i++) {
+    Write-Host "Intento $i de $intentos"
+    Write-Host ("Fecha y hora: " + (Get-Date -Format "dd/MM/yyyy HH:mm:ss"))
+
+    $hayRespuesta = Test-Connection -ComputerName $destino -Count 1 -Quiet
+
+    if ($hayRespuesta) {
+        Write-Host "HAY respuesta del servidor"
+    } else {
+        Write-Host "NO hay respuesta del servidor"
+    }
+
+    if (($i % 2) -eq 0) {
+        Write-Host "El intento $i es PAR."
+    } else {
+        Write-Host "El intento $i es IMPAR."
+    }
+
+    Start-Sleep -Seconds 2
+}
+
+Write-Host "El monitoreo ha concluido con exito."`;
+
+document.getElementById("code").textContent = code;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let running = false;
+
+function ahora(){
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function reset(){
+  running = false;
+  $("run").disabled = false;
+  $("run").textContent = "▶ Iniciar monitoreo";
+  $("final").classList.remove("on");
+  for (let i=1;i<=3;i++){
+    $("a"+i).classList.remove("on","fail");
+    $("t"+i).textContent = "--:--:--";
+    $("r"+i).innerHTML = '<span class="placeholder">Esperando verificación...</span>';
+  }
+  $("status").innerHTML = 'Listo. Tocá <b>Iniciar monitoreo</b> para ver los 3 intentos.';
+}
+
+async function run(){
+  if (running) return;
+  running = true;
+  reset();
+  running = true;
+  $("run").disabled = true;
+  $("run").textContent = "Monitoreando...";
+  const simularFalla = $("falla").checked;
+
+  for (let i=1;i<=3;i++){
+    $("status").innerHTML = `Ejecutando <b>Test-Connection</b> · intento ${i} de 3...`;
+    await sleep(700);
+    const card = $("a"+i);
+    card.classList.add("on");
+    $("t"+i).textContent = ahora();
+    const ok = !(simularFalla && i === 2);
+    if (!ok) card.classList.add("fail");
+    const par = (i % 2) === 0;
+    $("r"+i).innerHTML =
+      `<span class="tag ${ok ? "yes" : "no"}">${ok ? "HAY respuesta" : "NO hay respuesta"}</span>
+       <span class="tag ${par ? "par" : "impar"}">${par ? "PAR" : "IMPAR"}</span>
+       <span style="color:var(--dim)">8.8.8.8</span>`;
+    await sleep(900);
+  }
+
+  $("status").innerHTML = 'Monitoreo terminado. Podés reiniciar y probar otra vez.';
+  $("final").classList.add("on");
+  $("run").disabled = false;
+  $("run").textContent = "▶ Monitorear de nuevo";
+  running = false;
+}
+
+$("run").addEventListener("click", run);
+$("reset").addEventListener("click", reset);
+</script>
+</body>
+</html>
